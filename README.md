@@ -35,11 +35,61 @@ Supports Filament 3.3, 4 and 5 on Laravel 12 and 13 (the Laravel AI SDK
 needs PHP 8.3 and Laravel 12+). Requests are stored in your own database;
 Hibira only delivers them live.
 
-## Screenshots
+## Features
 
-An agent paused before a refund over \$20: approve, reject with a reason, or edit the arguments.
+### A live approvals inbox
 
-![Approvals inbox in a Filament panel](art/inbox.jpg)
+Paused tool calls land in **AI approvals** the moment the agent stops, with
+a count in the navigation. Waiting requests are on one tab and decided ones
+on **History**, so nobody has to refresh to see new work.
+
+![Approvals inbox: two agents waiting, a refund and a cancellation](art/inbox-list.png)
+
+### See who else is looking
+
+The inbox shows which other reviewers are online, and a request shows who
+else has it open right now, so two people don't decide the same refund.
+
+![A refund request: the reason it needs a manager, its arguments, and Ben also reviewing it](art/reviewers.png)
+
+### Approve, reject with a reason, or edit
+
+Decide each tool call on its own, or all of them at once. A rejection can
+carry a reason, which goes back to the model as the tool's result, so the
+agent can tell your user why.
+
+![Rejecting the email with a reason: Send it after the refund settles](art/reject.png)
+
+**Edit** changes the arguments before the tool runs, such as a smaller
+refund. The request keeps what the agent asked for next to what will run,
+and who changed it.
+
+![The refund edited from $49.99 to $25.00, shown next to the original arguments](art/edit.png)
+
+### The agent carries on by itself
+
+Once every call has a decision, **Send decisions** resumes the agent on your
+queue. With [hibira-io/laravel](https://github.com/hibira-io/laravel)'s AI
+bridge, the rest of its answer streams to your user's chat. The request
+moves to History with who decided it, and decisions can't change after
+they are sent.
+
+![The request marked Done, decided by Ada](art/sent.png)
+
+### Notifications in the panel and on phones
+
+A notification appears anywhere in the panel when a request arrives. With
+Hibira Push, approvers who don't have the panel open get a phone or browser
+notification naming the agent and the tool; the arguments stay in the
+panel.
+
+### Safe with more than one reviewer
+
+A turn is resumed once, even if two reviewers press send. A turn already
+answered somewhere else, such as in your app's own chat, isn't resumed
+again. If the agent fails after an approved tool ran, the request shows the
+error and waits for a reviewer to choose **Try again**, so nothing runs
+twice by accident.
 
 ## Install
 
@@ -300,6 +350,15 @@ Mastra, LangGraph, React and Vue inboxes) and the Hibira MCP server's
 ```sh
 php artisan vendor:publish --tag=hibira-approvals-translations
 ```
+
+## 中文摘要
+
+Filament 3.3/4/5 外掛，把 [Laravel AI SDK](https://github.com/laravel/ai) 的工具審核（tool approvals）變成面板裡的即時審核收件匣。
+AI 代理要執行需要人同意的工具（例如超過 20 美元的退款）時會暫停，請求立刻出現在「AI approvals」頁：
+可以逐項核准、附理由拒絕（理由會回給模型），或修改參數後再執行；畫面上看得到還有哪些審核者在線、誰也開著同一筆請求。
+全部決定後按「Send decisions」，代理會在佇列裡自己接著跑，搭配 hibira-io/laravel 的 AI bridge 可以把後續回答即時串流給使用者。
+有新請求時面板內會跳通知，沒開面板的審核者可透過 Hibira Push 收到手機或瀏覽器推播（只寫代理和工具名稱，不含參數）。
+多位審核者同時操作也安全：同一輪只會恢復一次，失敗時要由審核者手動「Try again」。資料存在你自己的資料庫，Hibira 只負責即時傳送。
 
 ## License
 
